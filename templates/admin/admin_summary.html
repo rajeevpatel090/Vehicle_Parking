@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Summary - ZapPark</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f7fafb;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .navbar {
+      background-color: #e9f5ec;
+    }
+    .navbar-brand {
+      padding: 0px 50px;
+      font-weight: bold;
+      color: #1b4332;
+    }
+    .btn-logout {
+      background-color: #2d6a4f;
+      color: white;
+    }
+    .btn-logout:hover {
+      background-color: #1b4332;
+    }
+    .chart-container {
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    canvas {
+      max-height: 300px !important;
+    }
+    .chart-title {
+      font-weight: 600;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .btn-back {
+      background-color: #40916c;
+      color: white;
+    }
+    .btn-back:hover {
+      background-color: #1b4332;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg px-4">
+    <a class="navbar-brand" href="{{ url_for('main.admin_dashboard') }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ZapPark" width="140" />
+    </a>
+    <div class="ms-auto d-flex align-items-center">
+      <span class="me-3">Welcome, <strong>{{ current_user.email }}</strong></span>
+      <a href="{{ url_for('main.logout') }}" class="btn btn-logout btn-sm">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="mb-0">Summary Dashboard</h3>
+      <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-back">Back to Dashboard</a>
+    </div>
+
+    <!-- Donut Chart: Revenue -->
+    <div class="chart-container">
+      <div class="chart-title">Revenue from Each Parking Lot</div>
+      <canvas id="revenueChart"></canvas>
+    </div>
+
+    <!-- Bar Chart: Occupancy Summary -->
+    <div class="chart-container">
+      <div class="chart-title">Available vs Occupied Parking Spots</div>
+      <canvas id="occupancyChart"></canvas>
+    </div>
+
+    <!-- Line Chart: Monthly Reservations Trend (Optional static for now) -->
+    <div class="chart-container">
+      <div class="chart-title">Monthly Reservations Trend</div>
+      <canvas id="reservationChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Injected from Flask via Jinja
+    let lotData = [];
+    try {
+      lotData = JSON.parse('{{ lot_data | tojson | safe }}') || [];
+    } catch (e) {
+      console.error("Invalid JSON in lot_data", e);
+      lotData = [];
+    }
+
+    if (lotData.length > 0) {
+      const revenueData = {
+        labels: lotData.map(lot => lot.lot_name),
+        datasets: [{
+          label: 'Revenue',
+          data: lotData.map(lot => lot.revenue),
+          backgroundColor: ['#74c69d', '#95d5b2', '#52b788', '#74c69d'],
+          hoverOffset: 20
+        }]
+      };
+
+      const occupancyData = {
+        labels: lotData.map(lot => lot.lot_name),
+        datasets: [
+          {
+            label: 'Available',
+            data: lotData.map(lot => lot.available),
+            backgroundColor: '#74c69d'
+          },
+          {
+            label: 'Occupied',
+            data: lotData.map(lot => lot.occupied),
+            backgroundColor: '#f28482'
+          }
+        ]
+      };
+
+      const reservationData = {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+        datasets: [{
+          label: 'Bookings',
+          data: [30, 45, 28, 60, 50],
+          fill: false,
+          borderColor: '#40916c',
+          tension: 0.3
+        }]
+      };
+
+      new Chart(document.getElementById('revenueChart'), {
+        type: 'doughnut',
+        data: revenueData
+      });
+
+      new Chart(document.getElementById('occupancyChart'), {
+        type: 'bar',
+        data: occupancyData,
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      new Chart(document.getElementById('reservationChart'), {
+        type: 'line',
+        data: reservationData,
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    } else {
+      console.warn("No data available for charts.");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - ZapPark</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #eef8f0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .register-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 15px;
+            min-height: 100vh;
+        }
+
+        .register-box {
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            max-width: 550px;
+            width: 100%;
+        }
+
+        .register-logo {
+            display: block;
+            margin: 0 auto 20px;
+            max-width: 120px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+
+        .btn-success {
+            border-radius: 8px;
+            background-color: #28a745;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .text-muted a {
+            text-decoration: none;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-box">
+            <!-- ✅ Logo -->
+            <img src="{{ url_for('static', filename='img/white_logo.png') }}" alt="ZapPark Logo" class="register-logo">
+
+            <h4 class="text-center mb-4">Create Your <span class="text-success">ZapPark</span> Account</h4>
+
+            <!-- ✅ Fixed: Added correct action URL -->
+            <form method="POST" action="{{ url_for('main.register') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label") }}
+                    {{ form.email(class="form-control", placeholder="Enter your email") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password.label(class="form-label") }}
+                    {{ form.password(class="form-control", placeholder="Create password") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.confirm_password.label(class="form-label") }}
+                    {{ form.confirm_password(class="form-control", placeholder="Confirm password") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.address.label(class="form-label") }}
+                    {{ form.address(class="form-control", placeholder="Enter your address") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.pincode.label(class="form-label") }}
+                    {{ form.pincode(class="form-control", placeholder="Postal code") }}
+                </div>
+
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-success") }}
+                </div>
+            </form>
+
+            <p class="text-center text-muted mt-3">Already have an account?
+                <a href="{{ url_for('main.login') }}">Login here</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>User Summary - ZapPark</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body {
+        background-color: #f7fafb;
+        font-family: "Segoe UI", sans-serif;
+      }
+      .container {
+        margin-top: 50px;
+        max-width: 900px;
+      }
+      .btn-back {
+        background-color: #40916c;
+        color: white;
+      }
+      .btn-back:hover {
+        background-color: #1b4332;
+      }
+      .chart-container {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+      }
+      .navbar {
+        background-color: #e9f5ec;
+      }
+      .navbar-brand {
+        padding: 0px 50px;
+        font-weight: bold;
+        color: #1b4332;
+      }
+      .btn-logout {
+        background-color: #2d6a4f;
+        color: white;
+      }
+      .btn-logout:hover {
+        background-color: #1b4332;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg px-4">
+      <a class="navbar-brand" href="{{ url_for('main.user_dashboard') }}">
+        <img
+          src="{{ url_for('static', filename='img/logo.png') }}"
+          alt="ZapPark"
+          width="140"
+        />
+      </a>
+      <div class="ms-auto d-flex align-items-center">
+        <span class="me-3"
+          >Welcome, <strong>{{ current_user.email }}</strong></span
+        >
+        <a href="{{ url_for('main.logout') }}" class="btn btn-logout btn-sm"
+          >Logout</a
+        >
+      </div>
+    </nav>
+    <div class="container">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>User Summary</h2>
+        <a href="{{ url_for('main.user_dashboard') }}" class="btn btn-back"
+          >Back to Dashboard</a
+        >
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="row text-center mb-4">
+        <div class="col-md-4">
+          <h5>Total Bookings</h5>
+          <p class="fw-bold">{{ total }}</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Active Bookings</h5>
+          <p class="fw-bold text-success">{{ active }}</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Completed</h5>
+          <p class="fw-bold text-muted">{{ completed }}</p>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-container">
+        <canvas id="bookingChart" height="120"></canvas>
+      </div>
+    </div>
+
+    <!-- Pass Jinja variables safely into JavaScript -->
+    <script>
+      const bookingTotal = {{ total|int }};
+      const bookingActive = {{ active|int }};
+      const bookingCompleted = {{ completed|int }};
+    </script>
+    
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const ctx = document.getElementById("bookingChart").getContext("2d");
+        new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["Total", "Active", "Completed"],
+            datasets: [
+              {
+                label: "Booking Summary",
+                data: [bookingTotal, bookingActive, bookingCompleted],
+                backgroundColor: ["#74c69d", "#2d6a4f", "#adb5bd"],
+                borderRadius: 8,
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => `${context.parsed.y} bookings`,
+                },
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                precision: 0,
+                ticks: { stepSize: 1 },
+              },
+            },
+          },
+        });
+      });
+    </script>
+  </body>
+</html>
